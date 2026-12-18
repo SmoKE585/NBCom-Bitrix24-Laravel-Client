@@ -25,6 +25,7 @@ use Nbcom\Bitrix24\Contracts\ClientInterface;
 use Nbcom\Bitrix24\Contracts\SnapshotStoreInterface;
 use Nbcom\Bitrix24\Services\DepartmentLookup;
 use Nbcom\Bitrix24\Services\DepartmentService;
+use Nbcom\Bitrix24\Services\DiskService;
 use Nbcom\Bitrix24\Services\LiveFeedService;
 use Nbcom\Bitrix24\Services\NotificationService;
 use Nbcom\Bitrix24\Services\UserService;
@@ -158,6 +159,11 @@ final class Bitrix24ServiceProvider extends ServiceProvider
             guard: $app->make(CapabilityManager::class),
         ));
 
+        $this->app->scoped(DiskService::class, static fn ($app): DiskService => new DiskService(
+            client: $app->make(ClientInterface::class),
+            guard: $app->make(CapabilityManager::class),
+        ));
+
         $this->app->scoped(Bitrix24Manager::class, static fn ($app): Bitrix24Manager => new Bitrix24Manager(
             users: $app->make(UserService::class),
             departments: $app->make(DepartmentService::class),
@@ -166,6 +172,7 @@ final class Bitrix24ServiceProvider extends ServiceProvider
             capabilities: $app->make(CapabilityManager::class),
             cache: $app->make(ResultCache::class),
             client: $app->make(ClientInterface::class),
+            disk: $app->make(DiskService::class),
         ));
 
         $this->app->alias(Bitrix24Manager::class, 'bitrix24');

@@ -40,7 +40,7 @@ final class CapabilityManager implements CapabilityGuardInterface
 
         $existing = $this->store->read();
 
-        if (! $refresh && $existing !== null && $existing->isValidFor($this->endpoint)) {
+        if (! $refresh && $existing !== null && $this->isCurrent($existing)) {
             return $existing;
         }
 
@@ -49,7 +49,7 @@ final class CapabilityManager implements CapabilityGuardInterface
         try {
             $existing = $this->store->read();
 
-            if (! $refresh && $existing !== null && $existing->isValidFor($this->endpoint)) {
+            if (! $refresh && $existing !== null && $this->isCurrent($existing)) {
                 return $existing;
             }
 
@@ -76,6 +76,16 @@ final class CapabilityManager implements CapabilityGuardInterface
                 $this->lock->release();
             }
         }
+    }
+
+    private function isCurrent(CapabilitySnapshot $snapshot): bool
+    {
+        $methods = $this->registry->allMethods();
+        $checked = array_keys($snapshot->methods);
+
+        return $snapshot->isValidFor($this->endpoint)
+            && array_diff($methods, $checked) === []
+            && array_diff($checked, $methods) === [];
     }
 
     public function ensure(string $method): void

@@ -10,6 +10,7 @@ use Nbcom\Bitrix24\Dto\CacheInfo;
 use Nbcom\Bitrix24\Dto\HealthReport;
 use Nbcom\Bitrix24\Dto\UserData;
 use Nbcom\Bitrix24\Services\DepartmentService;
+use Nbcom\Bitrix24\Services\DiskService;
 use Nbcom\Bitrix24\Services\LiveFeedService;
 use Nbcom\Bitrix24\Services\NotificationService;
 use Nbcom\Bitrix24\Services\UserService;
@@ -18,6 +19,8 @@ use Nbcom\Bitrix24\Support\Version;
 
 final class Bitrix24Manager
 {
+    private readonly DiskService $disk;
+
     public function __construct(
         private readonly UserService $users,
         private readonly DepartmentService $departments,
@@ -26,7 +29,10 @@ final class Bitrix24Manager
         private readonly CapabilityManager $capabilities,
         private readonly ResultCache $cache,
         private readonly ClientInterface $client,
-    ) {}
+        ?DiskService $disk = null,
+    ) {
+        $this->disk = $disk ?? new DiskService($client, $capabilities);
+    }
 
     public function users(): UserService
     {
@@ -46,6 +52,11 @@ final class Bitrix24Manager
     public function liveFeed(): LiveFeedService
     {
         return $this->liveFeed;
+    }
+
+    public function disk(): DiskService
+    {
+        return $this->disk;
     }
 
     public function me(bool $fresh = false): UserData

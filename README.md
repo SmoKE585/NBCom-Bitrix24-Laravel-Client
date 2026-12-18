@@ -22,6 +22,7 @@
 - Сотрудники подразделения через `im.department.employees.get`.
 - Уведомления: системные, личные, сообщения в личный чат с клавиатурой.
 - Живая лента через `log.blogpost.add`.
+- Диск: хранилища, корневые папки, постраничное чтение содержимого и метаданные файлов.
 - Массовая отправка с отчётом об успехах и ошибках.
 - Проверка scopes и методов через `scope` + `method.get`, с fallback на `methods`.
 - Snapshot проверки в JSON-файле: без сетевого вызова на каждый запрос.
@@ -112,6 +113,10 @@ BITRIX24_CACHE_TTL=300
 | `im.message.add` | сообщения в личный чат, `KEYBOARD`/`ATTACH` | `im` |
 | `im.notify` | fallback системных/личных уведомлений | `im` |
 | `log.blogpost.add` | живая лента, только при `features.live_feed = true` | `log` |
+| `disk.storage.getlist` | список хранилищ | `disk` |
+| `disk.storage.get` | хранилище по ID | `disk` |
+| `disk.folder.getchildren` | содержимое папки | `disk` |
+| `disk.file.get` | метаданные файла и ссылка для скачивания | `disk` |
 
 `scope`, `methods`, `method.get` и `batch` относятся к basic-методам: отдельный
 scope для них в webhook выбирать не нужно.
@@ -135,12 +140,13 @@ scope для них в webhook выбирать не нужно.
 | `features.departments` | `im` |
 | `features.notifications` | `im` |
 | `features.live_feed` | `log` |
+| `features.disk` | `disk` |
 
 ### Как создать webhook
 
 1. Bitrix24 → **Настройки → Разработчикам → Другое → Входящий вебхук**.
 2. Выбери сервисного пользователя. Лучше отдельного, а не администратора.
-3. Отметь scope `im`; при живой ленте — ещё `log`.
+3. Отметь scope `im`; при живой ленте — ещё `log`, при работе с Диском — `disk`.
 4. Скопируй полный URL вида `https://portal.example.ru/rest/1/xxxxxxxx/`.
 5. Положи его в `BITRIX24_ENDPOINT` (или в старый `BITRIX24_WEBHOOK_URL`).
 6. Выполни:
@@ -304,6 +310,20 @@ Bitrix24::liveFeed()->post('Итоги гонки', ['UA'], 'Гонка заве
 
 Запрос короче 2 символов возвращает пустую коллекцию без обращения к Bitrix.
 Подробнее — в [docs/convenience.md](docs/convenience.md).
+
+## Диск
+
+Включите `BITRIX24_DISK_ENABLED=true` (или `features.disk` в опубликованном конфиге) и предоставьте webhook scope `disk`, а его пользователю — доступ к нужным хранилищам.
+
+```php
+$page = Bitrix24::disk()->storagesPage();
+$storage = Bitrix24::disk()->getStorage($page->items[0]->id);
+$children = Bitrix24::disk()->childrenPage($storage->rootObjectId);
+$file = Bitrix24::disk()->getFile(42);
+$downloadUrl = $file->downloadUrl;
+```
+
+Методы `storagesPage()` и `childrenPage()` возвращают `Page` с `items`, `total` и `nextStart`. Передавайте `nextStart` в следующий вызов, пока `hasMore()` возвращает `true`. `DiskStorageData` содержит `id`, `name`, `entityType`, `entityId` и `rootObjectId`. `DiskObjectData` содержит `id`, `name`, `type`, `downloadUrl` и оригинальные метаданные `fields`. Чтение выполняется без кэша. Ссылку для скачивания используйте сразу, не логируйте и не сохраняйте её.
 
 ---
 

@@ -3,6 +3,17 @@
 Все заметные изменения пакета. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.6.0] — 2026-12-18
+
+### Added
+
+- `Bitrix24::disk()` для чтения хранилищ, папок и файлов с DTO и постраничным обходом.
+- Опциональная проверка scope `disk` и методов Диска через `features.disk`.
+
+### Fixed
+
+- Snapshot capabilities обновляется при изменении набора проверяемых методов.
+
 ## [1.5.0] — 2026-10-20
 
 ### Added

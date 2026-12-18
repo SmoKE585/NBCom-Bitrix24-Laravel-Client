@@ -53,6 +53,13 @@ final class CapabilityRegistry
             $methods['live_feed.post'] = ['log.blogpost.add'];
         }
 
+        if ((bool) ($features['disk'] ?? false)) {
+            $methods['disk.storages'] = ['disk.storage.getlist'];
+            $methods['disk.storage'] = ['disk.storage.get'];
+            $methods['disk.children'] = ['disk.folder.getchildren'];
+            $methods['disk.file'] = ['disk.file.get'];
+        }
+
         return $methods;
     }
 
@@ -83,6 +90,10 @@ final class CapabilityRegistry
 
         if ((bool) ($features['live_feed'] ?? false)) {
             $scopes[] = 'log';
+        }
+
+        if ((bool) ($features['disk'] ?? false)) {
+            $scopes[] = 'disk';
         }
 
         return array_values(array_unique($scopes));

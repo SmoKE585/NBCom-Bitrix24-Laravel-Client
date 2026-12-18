@@ -29,6 +29,7 @@ return [
     'features' => [
         'users' => true,
         'departments' => true,
+        'disk' => env('BITRIX24_DISK_ENABLED', false),
         'notifications' => [
             'system' => true,
             'personal' => true,
@@ -65,6 +66,9 @@ return [
 
 Включай только то, что использует проект. Требования к scopes собираются
 только по включённым фичам.
+
+Диск включается через `BITRIX24_DISK_ENABLED=true` или `features.disk => true`.
+Для него нужен scope `disk` и права пользователя webhook на хранилище.
 
 Например, проекту только с пользователями не нужен scope `im`:
 

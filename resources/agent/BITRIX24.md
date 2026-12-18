@@ -19,7 +19,9 @@
 - уведомлениями сотрудникам: системными, личными, сообщением в чат;
 - проверкой, что webhook настроен правильно.
 
-Не используй пакет для CRM, задач, календаря, диска и других разделов Bitrix —
+Пакет также поддерживает чтение хранилищ, папок и файлов Диска через `Bitrix24::disk()`.
+
+Не используй пакет для CRM, задач, календаря и других разделов Bitrix —
 для них в пакете нет типизированных методов. Если очень нужно, есть
 `Bitrix24::call()`, но это крайний случай, и его результат нестабилен.
 
@@ -228,6 +230,23 @@ Bitrix24::notifications()->chat(
 - `NotificationChannel::System` — центр уведомлений Bitrix, `im.notify.system.add`;
 - `NotificationChannel::Personal` — личное уведомление, `im.notify.personal.add`;
 - `NotificationChannel::Chat` — сообщение в личный чат, `im.message.add`.
+
+### Диск
+
+Включи `BITRIX24_DISK_ENABLED=true` или `features.disk` в конфиге и добавь webhook scope `disk`.
+Пользователь webhook должен иметь доступ к нужному хранилищу.
+
+```php
+Bitrix24::disk()->storagesPage(int $start = 0): Page
+Bitrix24::disk()->getStorage(int $id): DiskStorageData
+Bitrix24::disk()->childrenPage(int $folderId, int $start = 0): Page
+Bitrix24::disk()->getFile(int $id): DiskObjectData
+```
+
+`DiskStorageData`: `id`, `name`, `entityType`, `entityId`, `rootObjectId`.
+`DiskObjectData`: `id`, `name`, `type`, `downloadUrl`, `fields` (оригинальные метаданные).
+Для полного обхода используй `nextStart` из каждой страницы, пока `hasMore()` возвращает `true`.
+Методы читают свежие данные. Ссылки для скачивания используй сразу, не сохраняй и не логируй.
 
 ### Служебное
 

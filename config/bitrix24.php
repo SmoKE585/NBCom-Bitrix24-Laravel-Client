@@ -71,6 +71,7 @@ return [
         'users' => true,
         'departments' => true,
         'live_feed' => false,
+        'disk' => env('BITRIX24_DISK_ENABLED', false),
         'notifications' => [
             'system' => true,
             'personal' => true,

@@ -82,6 +82,18 @@ final class CapabilityManagerTest extends TestCase
         $manager->ensure('department.get');
     }
 
+    public function test_snapshot_is_refreshed_when_disk_is_enabled(): void
+    {
+        $client = $this->client();
+        $this->manager($client)->snapshot();
+        $calls = count($client->calls);
+
+        $snapshot = $this->manager($client, disk: true)->snapshot();
+
+        self::assertGreaterThan($calls, count($client->calls));
+        self::assertArrayHasKey('disk.file.get', $snapshot->methods);
+    }
+
     public function test_forget_removes_the_snapshot(): void
     {
         $manager = $this->manager($this->client());
@@ -95,12 +107,14 @@ final class CapabilityManagerTest extends TestCase
         FakeClient $client,
         bool $enabled = true,
         bool $failFast = true,
+        bool $disk = false,
     ): CapabilityManager {
         $config = new Repository([
             'bitrix24' => [
                 'features' => [
                     'users' => true,
                     'departments' => true,
+                    'disk' => $disk,
                     'notifications' => [
                         'system' => false,
                         'personal' => false,
